@@ -2,7 +2,7 @@ import requests
 
 
 URL = "http://api.weatherapi.com/v1/current.json"
-API_KEY = "312f5712e6b047058f2200626252611"
+API_KEY = "b0c201b6e4d041bcaa6122636250312"
 def getWeather(city:str)->str:
     resp = requests.get(URL, {"key":API_KEY, "q":city})
     res = f"{city} is wrong city"
