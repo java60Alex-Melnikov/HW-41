@@ -11,16 +11,23 @@ from logger import logger
 from utils.functions import extractJSON
 
 
-def travel_full_info(countryFrom:str, countryTo:str) -> TravelResponse:
+def travel_full_info(countryFrom:str, countryTo:str | None = None, cityTo: str | None = None) -> TravelResponse:
    
     respDict = openAiAccess(countryFrom, countryTo)
     travelRequest = TravelRequest(
         countryFrom=countryFrom, 
-        countryTo=countryTo, 
+        countryTo=countryTo,
+        cityTo=cityTo, 
         iscapital=True, 
         iscurrency=True, 
         isweather=True
     )
+    if travelRequest.cityTo:
+        destination = travelRequest.cityTo
+    else:
+        destination = travelRequest.countryTo
+
+    respDict = openAiAccess(countryFrom, destination)
     travelResp: TravelResponse = getResponse(travelRequest, respDict)
     return travelResp 
 

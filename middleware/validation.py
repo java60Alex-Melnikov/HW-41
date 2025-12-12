@@ -15,7 +15,10 @@ def isMatch(travelRequest: dict, travelResponse: dict)->bool:
     return isCapitalRequest == hasCapitalResponse and isCurrencyRequest == hasCurrencyResponse and isWeatherRequest == hasWeatherResponse
     
 async def validation_middleware(request: Request, call_next):
-    requestBody = await request.body() if request.method == "POST" else None
+    if request.method != "POST" or request.url.path != "/travel/info":
+        return await call_next(request)
+
+    requestBody = await request.body()
     travelRequest = json.loads(requestBody)
     async def receive():
         return {"type": "http.request", "body": requestBody}
@@ -23,6 +26,7 @@ async def validation_middleware(request: Request, call_next):
     request = Request(request.scope, receive)
     logger.debug("validation middleware received dictionary %s", travelRequest)
     resp = await call_next(request)
+    
     response_raw_body, response_body = await extractResponseBody(resp)
     if not isMatch(travelRequest, response_body):
         errMessage = f"request {travelRequest} doesn't match with response {response_body}"
