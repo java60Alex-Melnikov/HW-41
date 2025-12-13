@@ -26,6 +26,9 @@ async def validation_middleware(request: Request, call_next):
     request = Request(request.scope, receive)
     logger.debug("validation middleware received dictionary %s", travelRequest)
     resp = await call_next(request)
+
+    if resp.status_code != 200:
+        return resp
     
     response_raw_body, response_body = await extractResponseBody(resp)
     if not isMatch(travelRequest, response_body):
@@ -38,5 +41,3 @@ async def validation_middleware(request: Request, call_next):
        
     logger.debug("validation middleware got response %s", response_body)
     return rebuildResponse(resp, response_raw_body)
-    
-    

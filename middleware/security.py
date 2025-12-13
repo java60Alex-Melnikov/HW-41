@@ -21,7 +21,7 @@ def get_current_user(api_key: str = Security(API_KEY_HEADER)):
 def check_permissions(required_role: str):
     def role_checker(user_data: tuple = Depends(get_current_user)):
         username, role = user_data
-        if role != required_role:
+        if role != required_role and role != "admin":
              raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Operation not permitted",
